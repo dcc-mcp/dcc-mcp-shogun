@@ -413,7 +413,7 @@ def test_install_sop_documents_the_machine_contract():
     assert "dcc-mcp-shogun verify --json" in install
     assert "directly_usable" in install
     assert "install.md" in readme
-    assert 'dependencies = ["dcc-mcp-core>=0.19.86,<1.0.0"]' in (root / "pyproject.toml").read_text(
+    assert 'dependencies = ["dcc-mcp-core>=0.22.2,<1.0.0"]' in (root / "pyproject.toml").read_text(
         encoding="utf-8"
     )
 

@@ -9,7 +9,7 @@ from dcc_mcp_shogun import diagnostics
 
 def _successful_host(monkeypatch, tmp_path):
     monkeypatch.setattr(diagnostics.sys, "platform", "win32")
-    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.19.92")
+    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.22.2")
     monkeypatch.setattr(diagnostics, "process_is_alive", lambda pid: pid == 42)
     monkeypatch.setattr(diagnostics, "process_executable", lambda _pid: tmp_path / "host.exe")
     monkeypatch.setattr(diagnostics, "host_product_version", lambda _pid: "1.19")
@@ -119,7 +119,7 @@ def test_verify_distinguishes_oversized_pipeline_policy_by_bounded_count(monkeyp
 
 def test_doctor_requires_an_explicit_host_binding(monkeypatch):
     monkeypatch.setattr(diagnostics.sys, "platform", "win32")
-    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.19.92")
+    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.22.2")
     monkeypatch.delenv("DCC_MCP_SHOGUN_HOST_PID", raising=False)
 
     report = diagnostics.collect_diagnostics(mode="doctor")
@@ -136,7 +136,7 @@ def test_doctor_requires_an_explicit_host_binding(monkeypatch):
 
 def test_invalid_environment_host_pid_is_typed_and_never_probed(monkeypatch):
     monkeypatch.setattr(diagnostics.sys, "platform", "win32")
-    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.19.92")
+    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.22.2")
     monkeypatch.setenv("DCC_MCP_SHOGUN_HOST_PID", "not-a-pid")
     monkeypatch.setattr(
         diagnostics,
@@ -153,7 +153,7 @@ def test_invalid_environment_host_pid_is_typed_and_never_probed(monkeypatch):
 
 def test_doctor_distinguishes_indeterminate_host_probe(monkeypatch):
     monkeypatch.setattr(diagnostics.sys, "platform", "win32")
-    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.19.92")
+    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.22.2")
     monkeypatch.setattr(
         diagnostics,
         "process_is_alive",
@@ -171,7 +171,7 @@ def test_doctor_distinguishes_indeterminate_host_probe(monkeypatch):
 
 def test_doctor_reports_confirmed_host_exit_separately(monkeypatch):
     monkeypatch.setattr(diagnostics.sys, "platform", "win32")
-    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.19.92")
+    monkeypatch.setattr(diagnostics, "_installed_version", lambda _name: "0.22.2")
     monkeypatch.setattr(diagnostics, "process_is_alive", lambda _pid: False)
 
     report = diagnostics.collect_diagnostics(mode="doctor", host_pid=42)
@@ -241,7 +241,7 @@ def test_cli_json_contract_and_failure_exit_codes(monkeypatch, capsys, verb, exp
             "status": "preflight_failed" if verb == "doctor" else "verify_failed",
             "dcc_type": "shogun",
             "adapter_version": "0.9.0",
-            "core_version": "0.19.92",
+            "core_version": "0.22.2",
             "directly_usable": False,
             "steps": [],
             "next_steps": [],

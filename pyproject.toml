@@ -22,7 +22,7 @@ classifiers = [
   "Operating System :: Microsoft :: Windows",
   "Topic :: Multimedia :: Graphics :: 3D Modeling",
 ]
-dependencies = ["dcc-mcp-core>=0.19.86,<1.0.0"]
+dependencies = ["dcc-mcp-core>=0.22.2,<1.0.0"]
 
 [project.optional-dependencies]
 dev = [
