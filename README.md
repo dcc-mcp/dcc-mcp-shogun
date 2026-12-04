@@ -79,8 +79,9 @@ the running instance is registered:
 dccmcp list
 ```
 
-The list must include `dcc_type=shogun`. If it does not, follow the
-[connection troubleshooting guide](https://github.com/dcc-mcp/dcc-mcp-agent-plugins#adapter-connection-troubleshooting).
+The list must include `dcc_type=shogun`. If it does not, follow the upstream
+[connection verification guide](https://github.com/dcc-mcp/dcc-mcp-agent-plugins#verify-your-connection),
+which also links to the canonical troubleshooting documentation.
 
 Then ask your agent:
 
@@ -250,11 +251,11 @@ inspection, and evidence workflow.
 
 ## Local development
 
-For repository development only, start Vicon Shogun Post with your normal
-application launcher and use an editable install. The `dccmcp` CLI from the
-[agent workflow](#install-or-update-the-cli) is the standard path for using a
-released adapter; this direct entry point exists only for contributors working
-on this checkout.
+The `dccmcp` CLI from the [agent workflow](#install-or-update-the-cli) is the
+standard path for discovering and using a released adapter. Released wheels
+also expose the `dcc-mcp-shogun --host-pid <PID>` entry point documented in the
+[Install SOP](install.md); it is not contributor-only. For repository
+development, use an editable install in place of the released wheel:
 
 ```powershell
 python -m pip install -e ".[dev]"
