@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 import types
 from pathlib import Path
@@ -7,6 +8,121 @@ from pathlib import Path
 import pytest
 
 from dcc_mcp_shogun import sdk
+
+
+def test_process_probe_observes_current_process():
+    assert sdk.process_is_alive(os.getpid()) is True
+
+
+def test_process_probe_distinguishes_indeterminate_failure(monkeypatch):
+    monkeypatch.setattr(sdk.os, "name", "posix")
+    monkeypatch.setattr(
+        sdk.os,
+        "kill",
+        lambda _pid, _signal: (_ for _ in ()).throw(OSError("sensitive probe detail")),
+    )
+
+    assert sdk.probe_process_liveness(42) is sdk.ProcessLiveness.INDETERMINATE
+
+
+def test_process_probe_distinguishes_confirmed_exit(monkeypatch):
+    monkeypatch.setattr(sdk.os, "name", "posix")
+    monkeypatch.setattr(
+        sdk.os,
+        "kill",
+        lambda _pid, _signal: (_ for _ in ()).throw(ProcessLookupError()),
+    )
+
+    assert sdk.probe_process_liveness(42) is sdk.ProcessLiveness.EXITED
+
+
+def test_process_probe_reports_sustained_liveness(monkeypatch):
+    monkeypatch.setattr(sdk.os, "name", "posix")
+    monkeypatch.setattr(sdk.os, "kill", lambda _pid, _signal: None)
+
+    assert sdk.probe_process_liveness(42) is sdk.ProcessLiveness.ALIVE
+
+
+def test_windows_process_probe_setup_failure_is_indeterminate(monkeypatch):
+    monkeypatch.setattr(sdk.os, "name", "nt")
+    monkeypatch.setattr(
+        sdk.ctypes,
+        "WinDLL",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("sensitive setup detail")),
+        raising=False,
+    )
+
+    assert sdk.probe_process_liveness(42) is sdk.ProcessLiveness.INDETERMINATE
+
+
+@pytest.mark.parametrize(
+    ("windows_error", "expected"),
+    [
+        (sdk._ERROR_ACCESS_DENIED, sdk.ProcessLiveness.ALIVE),
+        (sdk._ERROR_INVALID_PARAMETER, sdk.ProcessLiveness.EXITED),
+        (123, sdk.ProcessLiveness.INDETERMINATE),
+    ],
+)
+def test_windows_open_process_errors_have_typed_liveness(monkeypatch, windows_error, expected):
+    class Call:
+        def __init__(self, result):
+            self.result = result
+            self.argtypes = None
+            self.restype = None
+
+        def __call__(self, *_args):
+            return self.result
+
+    kernel32 = types.SimpleNamespace(
+        OpenProcess=Call(0),
+        WaitForSingleObject=Call(sdk._WAIT_FAILED),
+        CloseHandle=Call(True),
+    )
+    monkeypatch.setattr(sdk.os, "name", "nt")
+    monkeypatch.setattr(sdk.ctypes, "WinDLL", lambda *_args, **_kwargs: kernel32, raising=False)
+    monkeypatch.setattr(sdk.ctypes, "get_last_error", lambda: windows_error, raising=False)
+
+    assert sdk.probe_process_liveness(42) is expected
+
+
+def test_windows_bound_probe_tracks_original_identity_across_pid_reuse(monkeypatch):
+    original_handle = 101
+    replacement_handle = 202
+
+    class Call:
+        def __init__(self, implementation):
+            self.implementation = implementation
+            self.calls = []
+            self.argtypes = None
+            self.restype = None
+
+        def __call__(self, *args):
+            self.calls.append(args)
+            return self.implementation(*args)
+
+    opened_handles = iter([original_handle, replacement_handle])
+    original_waits = iter([sdk._WAIT_TIMEOUT, sdk._WAIT_OBJECT_0])
+    open_process = Call(lambda *_args: next(opened_handles))
+    wait_for_single_object = Call(
+        lambda handle, _timeout: (
+            next(original_waits) if handle == original_handle else sdk._WAIT_TIMEOUT
+        )
+    )
+    close_handle = Call(lambda _handle: True)
+    kernel32 = types.SimpleNamespace(
+        OpenProcess=open_process,
+        WaitForSingleObject=wait_for_single_object,
+        CloseHandle=close_handle,
+    )
+    monkeypatch.setattr(sdk.os, "name", "nt")
+    monkeypatch.setattr(sdk.ctypes, "WinDLL", lambda *_args, **_kwargs: kernel32, raising=False)
+
+    with sdk.bind_process_liveness(42) as probe:
+        assert probe() is sdk.ProcessLiveness.ALIVE
+        assert probe() is sdk.ProcessLiveness.EXITED
+
+    assert open_process.calls == [(sdk._PROCESS_SYNCHRONIZE, False, 42)]
+    assert close_handle.calls == [(original_handle,)]
 
 
 def _fake_sdk(root: Path) -> Path:
@@ -122,7 +238,7 @@ def test_candidate_ports_allow_explicit_custom_listener(monkeypatch):
 def test_wait_for_control_port_validates_candidates(monkeypatch):
     monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [804, 805, 52800])
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
     tried = []
 
     def fake_validator(port):
@@ -137,7 +253,7 @@ def test_wait_for_control_port_waits_for_late_listener(monkeypatch):
     snapshots = iter([[], [], [803]])
     monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: next(snapshots))
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
     assert (
         sdk.wait_for_control_port(42, timeout=5, interval=0.0, validator=lambda p: object()) == 803
     )
@@ -146,7 +262,7 @@ def test_wait_for_control_port_waits_for_late_listener(monkeypatch):
 def test_wait_for_control_port_retries_listener_until_protocol_is_ready(monkeypatch):
     monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [803])
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
     clock = [0.0]
     monkeypatch.setattr(sdk.time, "time", lambda: clock[0])
     monkeypatch.setattr(sdk.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
@@ -163,15 +279,25 @@ def test_wait_for_control_port_retries_listener_until_protocol_is_ready(monkeypa
 def test_wait_for_control_port_times_out(monkeypatch):
     monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [])
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
     with pytest.raises(sdk.ShogunSdkError, match="did not open"):
         sdk.wait_for_control_port(42, timeout=0.0, interval=0.0, validator=lambda p: object())
+
+
+def test_wait_for_control_port_does_not_misreport_live_host_as_exited(monkeypatch):
+    monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
+    monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [])
+
+    with pytest.raises(sdk.ShogunSdkError, match="did not open"):
+        sdk.wait_for_control_port(
+            os.getpid(), timeout=0.0, interval=0.0, validator=lambda _port: object()
+        )
 
 
 def test_wait_for_control_port_stops_when_host_exits(monkeypatch):
     monkeypatch.delenv(sdk.CONTROL_PORT_ENV, raising=False)
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [])
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: False)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: False)
     with pytest.raises(sdk.ShogunSdkError, match="exited before"):
         sdk.wait_for_control_port(42, timeout=30, interval=0.0, validator=lambda p: object())
 
@@ -179,7 +305,7 @@ def test_wait_for_control_port_stops_when_host_exits(monkeypatch):
 def test_wait_for_control_port_env_override_is_validated(monkeypatch):
     monkeypatch.setenv(sdk.CONTROL_PORT_ENV, "803")
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: [803])
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
     assert (
         sdk.wait_for_control_port(42, timeout=5, interval=0.0, validator=lambda p: object()) == 803
     )
@@ -189,7 +315,7 @@ def test_wait_for_control_port_env_override_waits_until_owned(monkeypatch):
     snapshots = iter([[52800], [49152, 52800]])
     monkeypatch.setenv(sdk.CONTROL_PORT_ENV, "49152")
     monkeypatch.setattr(sdk, "listening_ports", lambda _pid: next(snapshots))
-    monkeypatch.setattr(sdk, "_pid_alive", lambda _pid: True)
+    monkeypatch.setattr(sdk, "process_is_alive", lambda _pid: True)
 
     assert (
         sdk.wait_for_control_port(42, timeout=5, interval=0.0, validator=lambda p: object())

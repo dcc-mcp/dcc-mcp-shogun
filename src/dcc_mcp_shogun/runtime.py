@@ -2,16 +2,27 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
+import re
 from pathlib import Path
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
-from .sdk import connect_client, official_interface, official_type
+from .sdk import ShogunSdkError, connect_client, official_interface, official_type
 
 MAX_TRAJECTORY_WINDOW = 2000
 MAX_CHANNEL_GAPS = 2000
 MAX_MOTION_FILE_BYTES = 2 * 1024 * 1024 * 1024
 MAX_FRAME = 2_147_483_647
+PIPELINE_ALLOWLIST_ENV = "DCC_MCP_SHOGUN_PIPELINE_ALLOWLIST"
+PIPELINE_ABI_ENV = "DCC_MCP_SHOGUN_PIPELINE_ABI"
+PIPELINE_ABI_FIXED9_V1 = "fixed9-v1"
+MAX_PIPELINE_COMMANDS = 32
+MAX_PIPELINE_RESULT_LENGTH = 4096
+_PIPELINE_COMMAND_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
+_PIPELINE_PROCESSING_MODES = {"traditional": 0, "model": 1}
+_PIPELINE_FILL_GAP_MODES = {"disabled": 0, "rigid": 1, "labeling_constraint": 2}
 _SKELETONS = {"Labeling", "Solving"}
 _IMPORT_TYPES = {
     "selCreateNew",
@@ -186,6 +197,14 @@ def _output_file(
     if path.exists() and not overwrite:
         raise FileExistsError(path.name)
     return path
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def inspect_scene(max_subjects: int = 100) -> Dict[str, Any]:
@@ -1312,10 +1331,23 @@ def import_motion(
 
 def save_scene(file_path: Union[Path, str], *, overwrite: bool = False) -> Dict[str, Any]:
     path = _output_file(file_path, suffixes={".vdf"}, overwrite=overwrite)
-    connect_client().SaveFile(str(path), "")
-    if not path.is_file() or path.stat().st_size <= 0:
+    client = connect_client()
+    active_scene_before = tuple(client.GetSceneName())
+    client.SaveFile(str(path), "")
+    active_scene_after = tuple(client.GetSceneName())
+    if not path.is_file():
         raise RuntimeError("Shogun did not create the requested scene file")
-    return {"file_name": path.name, "file_size_bytes": path.stat().st_size}
+    file_size = path.stat().st_size
+    if file_size <= 0:
+        raise RuntimeError("Shogun did not create the requested scene file")
+
+    return {
+        "receipt_version": 1,
+        "file_name": path.name,
+        "file_size_bytes": file_size,
+        "sha256": _sha256_file(path),
+        "active_scene_changed": active_scene_after != active_scene_before,
+    }
 
 
 def export_motion(file_path: Union[Path, str], *, overwrite: bool = False) -> Dict[str, Any]:
@@ -1566,6 +1598,147 @@ def _bounded_int(value: Any, *, label: str, minimum: int, maximum: int) -> int:
     if not minimum <= normalized <= maximum:
         raise ValueError(f"{label} must be between {minimum} and {maximum}")
     return normalized
+
+
+def _parse_pipeline_policy(raw: str) -> tuple[List[str], bool]:
+    """Normalize pipeline identifiers and report bounded policy validity."""
+    commands = [item.strip() for item in raw.split(",") if item.strip()]
+    policy_valid = len(commands) <= MAX_PIPELINE_COMMANDS and all(
+        _PIPELINE_COMMAND_PATTERN.fullmatch(command) is not None for command in commands
+    )
+    return commands, policy_valid
+
+
+def _pipeline_allowlist() -> frozenset[str]:
+    """Return the operator-owned, exact HSL command allowlist."""
+    commands, policy_valid = _parse_pipeline_policy(os.environ.get(PIPELINE_ALLOWLIST_ENV, ""))
+    if not commands:
+        raise ShogunSdkError(f"No pipeline commands are enabled by {PIPELINE_ALLOWLIST_ENV}")
+    if len(commands) > MAX_PIPELINE_COMMANDS:
+        raise ShogunSdkError(
+            f"{PIPELINE_ALLOWLIST_ENV} may contain at most {MAX_PIPELINE_COMMANDS} commands"
+        )
+    if not policy_valid:
+        raise ShogunSdkError(f"{PIPELINE_ALLOWLIST_ENV} contains an invalid command name")
+    return frozenset(commands)
+
+
+def pipeline_policy_receipt(requested_command: Optional[str] = None) -> Dict[str, Any]:
+    """Return bounded diagnostics for the operator-owned pipeline policy."""
+    commands, policy_valid = _parse_pipeline_policy(os.environ.get(PIPELINE_ALLOWLIST_ENV, ""))
+    abi = os.environ.get(PIPELINE_ABI_ENV, "").strip()
+    abi_valid = abi == PIPELINE_ABI_FIXED9_V1
+    receipt = {
+        "configured": bool(commands),
+        "valid": policy_valid,
+        "command_count": len(commands),
+        "restart_required": True,
+        "abi_configured": bool(abi),
+        "abi_valid": abi_valid,
+        "abi_version": PIPELINE_ABI_FIXED9_V1 if abi_valid else None,
+    }
+    if requested_command is not None:
+        requested_valid = _PIPELINE_COMMAND_PATTERN.fullmatch(requested_command) is not None
+        receipt["requested_command_enabled"] = (
+            policy_valid and requested_valid and requested_command in frozenset(commands)
+        )
+    return receipt
+
+
+def _require_pipeline_abi() -> None:
+    """Require an explicit operator attestation for the fixed positional ABI."""
+    if os.environ.get(PIPELINE_ABI_ENV, "").strip() != PIPELINE_ABI_FIXED9_V1:
+        raise ShogunSdkError(
+            f"The pipeline command ABI must be explicitly set to {PIPELINE_ABI_FIXED9_V1}"
+        )
+
+
+def run_pipeline_command(
+    command_name: str,
+    *,
+    load_type: Any,
+    processing_mode: str,
+    export_c3d: Any,
+    export_fbx: Any,
+    fill_gap_mode: str,
+    fill_gap_width: Any,
+    filter_cutoff: Any,
+    filter_threshold: Any,
+    label_threshold: Any,
+) -> Dict[str, Any]:
+    """Run one operator-allowlisted HSL pipeline command with a fixed signature.
+
+    Only the validated command token enters the HSL source. Every parameter is
+    converted to a bounded numeric literal before the SDK connection is opened.
+    """
+    command = _bounded_text(command_name, label="command_name", maximum=64)
+    if _PIPELINE_COMMAND_PATTERN.fullmatch(command) is None:
+        raise ValueError("command_name must be a simple HSL command identifier")
+    if command not in _pipeline_allowlist():
+        raise ShogunSdkError("The requested pipeline command is not enabled")
+    _require_pipeline_abi()
+
+    if processing_mode not in _PIPELINE_PROCESSING_MODES:
+        raise ValueError("processing_mode must be traditional or model")
+    if fill_gap_mode not in _PIPELINE_FILL_GAP_MODES:
+        raise ValueError("fill_gap_mode must be disabled, rigid, or labeling_constraint")
+
+    normalized = {
+        "load_type": _bounded_int(load_type, label="load_type", minimum=0, maximum=3),
+        "processing_mode": processing_mode,
+        "export_c3d": _validated_bool(export_c3d),
+        "export_fbx": _validated_bool(export_fbx),
+        "fill_gap_mode": fill_gap_mode,
+        "fill_gap_width": _bounded_int(
+            fill_gap_width, label="fill_gap_width", minimum=0, maximum=10_000
+        ),
+        "filter_cutoff": _bounded_float(
+            filter_cutoff, label="filter_cutoff", minimum=0.0, maximum=1_000_000.0
+        ),
+        "filter_threshold": _bounded_float(
+            filter_threshold, label="filter_threshold", minimum=0.0, maximum=1_000_000.0
+        ),
+        "label_threshold": _bounded_float(
+            label_threshold, label="label_threshold", minimum=0.0, maximum=1_000_000.0
+        ),
+    }
+    arguments = (
+        normalized["load_type"],
+        _PIPELINE_PROCESSING_MODES[processing_mode],
+        int(normalized["export_c3d"]),
+        int(normalized["export_fbx"]),
+        _PIPELINE_FILL_GAP_MODES[fill_gap_mode],
+        normalized["fill_gap_width"],
+        normalized["filter_cutoff"],
+        normalized["filter_threshold"],
+        normalized["label_threshold"],
+    )
+    hsl = "{}({});".format(command, ", ".join(str(value) for value in arguments))
+
+    client = connect_client()
+    execute_hsl = getattr(client, "HSL", None)
+    if not callable(execute_hsl):
+        raise ShogunSdkError("The selected Shogun host does not expose HSL execution")
+    try:
+        result = execute_hsl(hsl)
+    except Exception as error:
+        raise ShogunSdkError(
+            f"The host rejected the allowlisted pipeline command ({type(error).__name__})"
+        ) from error
+    if not isinstance(result, str):
+        raise ShogunSdkError("The host returned an invalid HSL result")
+    if len(result) > MAX_PIPELINE_RESULT_LENGTH or "\x00" in result:
+        raise ShogunSdkError("The host returned an invalid HSL result")
+
+    return {
+        "receipt_version": "1.0",
+        "command_name": command,
+        "parameters": normalized,
+        "host_acknowledged": True,
+        "host_result_reported": bool(result.strip()),
+        "effects_verified": False,
+        "verification_required": True,
+    }
 
 
 def update_reconstruct_settings(

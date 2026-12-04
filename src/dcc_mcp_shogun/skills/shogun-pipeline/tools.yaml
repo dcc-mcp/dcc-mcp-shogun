@@ -1,0 +1,138 @@
+tools:
+  - name: run_pipeline_command
+    description: Run one operator-allowlisted host HSL pipeline command with a fixed typed signature.
+    source_file: scripts/run_pipeline_command.py
+    input_schema:
+      type: object
+      required:
+        - command_name
+        - load_type
+        - processing_mode
+        - export_c3d
+        - export_fbx
+        - fill_gap_mode
+        - fill_gap_width
+        - filter_cutoff
+        - filter_threshold
+        - label_threshold
+      properties:
+        command_name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[A-Za-z_][A-Za-z0-9_]*$"
+        load_type: {type: integer, minimum: 0, maximum: 3}
+        processing_mode: {type: string, enum: [traditional, model]}
+        export_c3d: {type: boolean}
+        export_fbx: {type: boolean}
+        fill_gap_mode: {type: string, enum: [disabled, rigid, labeling_constraint]}
+        fill_gap_width: {type: integer, minimum: 0, maximum: 10000}
+        filter_cutoff: {type: number, minimum: 0, maximum: 1000000}
+        filter_threshold: {type: number, minimum: 0, maximum: 1000000}
+        label_threshold: {type: number, minimum: 0, maximum: 1000000}
+      additionalProperties: false
+    output_schema:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      oneOf:
+        - type: object
+          required: [success, message, prompt, error, context]
+          properties:
+            success: {type: boolean, const: true}
+            message: {type: string}
+            prompt: {type: [string, "null"]}
+            error: {type: "null"}
+            context:
+              type: object
+              required:
+                - receipt_version
+                - command_name
+                - parameters
+                - host_acknowledged
+                - host_result_reported
+                - effects_verified
+                - verification_required
+              properties:
+                receipt_version: {type: string, const: "1.0"}
+                command_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  pattern: "^[A-Za-z_][A-Za-z0-9_]*$"
+                parameters:
+                  type: object
+                  required:
+                    - load_type
+                    - processing_mode
+                    - export_c3d
+                    - export_fbx
+                    - fill_gap_mode
+                    - fill_gap_width
+                    - filter_cutoff
+                    - filter_threshold
+                    - label_threshold
+                  properties:
+                    load_type: {type: integer, minimum: 0, maximum: 3}
+                    processing_mode: {type: string, enum: [traditional, model]}
+                    export_c3d: {type: boolean}
+                    export_fbx: {type: boolean}
+                    fill_gap_mode: {type: string, enum: [disabled, rigid, labeling_constraint]}
+                    fill_gap_width: {type: integer, minimum: 0, maximum: 10000}
+                    filter_cutoff: {type: number, minimum: 0, maximum: 1000000}
+                    filter_threshold: {type: number, minimum: 0, maximum: 1000000}
+                    label_threshold: {type: number, minimum: 0, maximum: 1000000}
+                  additionalProperties: false
+                host_acknowledged: {type: boolean}
+                host_result_reported: {type: boolean}
+                effects_verified: {type: boolean, const: false}
+                verification_required: {type: boolean, const: true}
+              additionalProperties: false
+          additionalProperties: false
+        - type: object
+          required: [success, message, prompt, error, context]
+          properties:
+            success: {type: boolean, const: false}
+            message: {type: string}
+            prompt: {type: [string, "null"]}
+            error:
+              type: string
+              minLength: 1
+              maxLength: 128
+              pattern: "^[A-Za-z_][A-Za-z0-9_]*$"
+            context:
+              type: object
+              required: [error_type]
+              properties:
+                error_type:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  pattern: "^[A-Za-z_][A-Za-z0-9_]*$"
+              additionalProperties: false
+          additionalProperties: false
+    execution: async
+    job_strategy: monolithic
+    affinity: any
+    enforce_thread_affinity: true
+    timeout_hint_secs: 1800
+    annotations:
+      read_only_hint: false
+      destructive_hint: true
+      idempotent_hint: false
+      open_world_hint: false
+      deferred_hint: true
+    next-tools:
+      on-success: [shogun_scene__inspect_scene]
+      on-failure: [shogun_scene__inspect_scene]
+    call_examples:
+      - arguments:
+          command_name: studioPipeline
+          load_type: 2
+          processing_mode: model
+          export_c3d: true
+          export_fbx: false
+          fill_gap_mode: labeling_constraint
+          fill_gap_width: 50
+          filter_cutoff: 0.3
+          filter_threshold: 15
+          label_threshold: 10
+        note: Run an operator-enabled pipeline command with explicit production parameters.

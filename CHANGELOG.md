@@ -11,6 +11,73 @@
 - Add ROM labeling, subject calibration, QuickPost, and expanded processing
   settings from the official `Offline` interface.
 
+## [0.11.2](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.1...v0.11.2) (2026-10-17)
+
+
+### Documentation
+
+* refresh the generated DCC-MCP host matrix pointer ([c603916](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/c603916c50ca129b375ae22fc4d074a2d4f062cc))
+* refresh the generated DCC-MCP host matrix pointer ([#50](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/50)) ([122d903](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/122d903c7ab0ee9d556fbdced7dd5042039bb5fc))
+
+## [0.11.1](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.0...v0.11.1) (2026-10-01)
+
+
+### Bug Fixes
+
+* declare uv.lock as a release-please release source ([#46](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/46)) ([ea78107](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/ea7810736f001ef6f6afbe5353358b6e9655c5f3))
+* isolate disconnected restore waiters ([0e70469](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/0e7046944dff1f654692836a2fedc7c36db4104a))
+
+## [0.11.0](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.10.0...v0.11.0) (2026-08-24)
+
+
+### Features
+
+* add pipeline policy diagnostics ([#38](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/38)) ([51d2076](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/51d2076669130606aa67a6774f972a38c68539a5))
+* add verifiable recovery receipt ([#39](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/39)) ([33fb881](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/33fb8815699ae32900d08a49d8fede1a6faa5cdb))
+* define pipeline lifecycle receipts ([#37](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/37)) ([23a0949](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/23a09497d084bba17ad6122792da26e6d240fd6c))
+
+
+### Bug Fixes
+
+* harden sidecar liveness monitoring ([#40](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/40)) ([230c267](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/230c267e9392c8f374825e7c1fcf03905fcc4999))
+* require an explicit pipeline ABI ([#41](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/41)) ([b73a11f](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/b73a11f0249b82676e1ca7ccbafde8214717e164))
+
+## [0.10.0](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.9.0...v0.10.0) (2026-08-23)
+
+
+### Features
+
+* add Shogun install diagnostics ([#29](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/29)) ([8057b9d](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/8057b9d88a024211f903f5d98ede476172410d44))
+
+## [0.9.0](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.8.4...v0.9.0) (2026-08-23)
+
+
+### Features
+
+* add allowlisted Shogun pipeline commands ([#27](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/27)) ([3252e8f](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/3252e8f6fafe7afa6e784abc376e7c5dbaef11a2))
+
+## [0.8.4](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.8.3...v0.8.4) (2026-08-19)
+
+
+### Bug Fixes
+
+* avoid false Shogun host-exit detection ([1f14d10](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/1f14d10d849c0cdd1627577cdb0368df9c360413))
+
+## [0.8.3](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.8.2...v0.8.3) (2026-08-19)
+
+
+### Bug Fixes
+
+* dispatch package publication after release creation ([#21](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/21)) ([9d5c246](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/9d5c246be509e093d05d4fc056e85d7ff2934f80))
+
+## [0.8.2](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.8.1...v0.8.2) (2026-08-18)
+
+
+### Bug Fixes
+
+* harden Shogun control-stream startup ([a537562](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/a537562c31ed98d2c26eb7341f3d55c6c9658051))
+* **sdk:** wait for the Shogun control stream and validate it with the SDK ([#18](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/18)) ([dd22206](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/dd22206a006c05a7ec570cd9ffc7ea3aa079c923))
+
 ## [0.8.1](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.8.0...v0.8.1) (2026-08-13)
 
 

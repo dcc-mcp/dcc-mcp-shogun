@@ -14,12 +14,51 @@ inspection, timeline control, bounded cleanup, processing, and file workflows.
 The adapter uses Vicon's official local `ViconShogunPost` control-stream SDK and
 its `Scene`, `Timeline`, `Offline`, `Channel`, `FIRFilter`, and
 `WeightedAverageFilter` contracts. It does not expose arbitrary Python or HSL
-execution. Application controls not exposed by the SDK remain an explicit,
-exact-window DCC UI Control fallback.
+execution. One operator-allowlisted, fixed-signature HSL pipeline bridge covers
+host-installed production commands that have no official `Offline` equivalent.
+Application controls not exposed by the SDK remain an explicit, exact-window
+DCC UI Control fallback.
 
 Shogun Post ships an external Python SDK. The adapter runs in its own Python
 process and connects to the application's local control stream; it does not rely
 on a general-purpose Python interpreter embedded in the Shogun Post UI.
+
+<!-- dcc-mcp-coverage-pointer:start -->
+<!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
+## Part of the DCC-MCP host matrix
+
+**dcc-mcp-shogun** — Vicon Shogun Post adapter with 67 typed Scene, channel, camera,
+file, Timeline, editing, production-context, pipeline-context, and capability-gated
+Offline processing tools.
+
+It is one of **49 host adapters** in the DCC-MCP catalog. Every adapter speaks the same
+MCP protocol and builds on the same core runtime contract; each one exposes the tools
+its own host needs on top of that.
+
+- [All host adapters and install metadata](https://dcc-mcp.github.io/ecosystem)
+- [Host matrix on the core README](https://github.com/dcc-mcp/dcc-mcp-core#readme)
+- [Showcase](https://dcc-mcp.github.io/showcase)
+
+This block is generated from the catalog entry in
+[`dcc-mcp-catalog.yml`](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/dcc-mcp-catalog.yml).
+Re-run the generator after changing the catalog.
+<!-- dcc-mcp-coverage-pointer:end -->
+
+## Installation
+
+Install the released wheel, then verify the exact Shogun Post process before
+starting the adapter:
+
+```powershell
+python -m pip install "dcc-mcp-shogun==0.11.2" # x-release-please-version
+$env:DCC_MCP_SHOGUN_HOST_PID = "<SHOGUN_POST_PID>"
+dcc-mcp-shogun doctor --json
+dcc-mcp-shogun verify --json
+```
+
+Continue only when `directly_usable` is `true`. See the complete
+[Install SOP](install.md) for the agent quick path, supported platforms and
+versions, upgrade, uninstall, stable exit codes, and troubleshooting.
 
 ## Capabilities
 
@@ -49,6 +88,9 @@ on a general-purpose Python interpreter embedded in the Shogun Post UI.
   ROM labeling, subject calibration, auto-label, occlusion fixing, solve,
   QuickPost, or retarget through the official `Offline` interface; reconstruction,
   occlusion, and solving setting updates are allowlisted and rollback-aware;
+- invoke one exact host-installed HSL pipeline command from an operator-owned
+  allowlist with only bounded load, mode, export, gap-fill, filter, and labeling
+  parameters; no command is enabled by default and no HSL source is accepted;
 - expose capability-gated import, save, and export calls that map directly to
   the official SDK;
 - register one Shogun Post GUI instance with the DCC-MCP local gateway.
@@ -63,7 +105,8 @@ return the previous value, and fail if Shogun does not return the requested
 sample. Processing requires an explicit
 `current_frame` or `selected_ranges` scope; the complete play range is not an
 available implicit default. The adapter does not expose scene replacement,
-arbitrary HSL/Python execution, or bulk raw trajectory writes. Existing outputs
+arbitrary HSL/Python execution, unallowlisted pipeline commands, or bulk raw
+trajectory writes. Existing outputs
 fail closed unless `overwrite=true`, and public results omit full file-system
 paths. The Scene surface does not expose object creation, removal, reparenting,
 setup-parameter creation/expression edits, or raw attribute writes. Attribute
@@ -138,8 +181,8 @@ inspection, and evidence workflow.
 
 ## Local development
 
-Start Vicon Shogun Post with your normal application launcher. Then install
-this adapter in a Python environment that can import `dcc-mcp-core`:
+For repository development only, start Vicon Shogun Post with your normal
+application launcher and use an editable install:
 
 ```powershell
 python -m pip install -e ".[dev]"
@@ -165,6 +208,21 @@ The DCC-MCP listener uses an OS-assigned loopback port unless `--mcp-port` or
 `DCC_MCP_SHOGUN_PORT` is explicitly set. Use `dcc-mcp-cli list`, `search`,
 `describe`, and `call` rather than storing the resolved endpoint.
 
+Custom production pipelines are disabled by default. To enable the fixed typed
+pipeline bridge, set `DCC_MCP_SHOGUN_PIPELINE_ALLOWLIST` before starting the
+adapter to a comma-separated list of exact host-installed HSL command
+identifiers. Also set `DCC_MCP_SHOGUN_PIPELINE_ABI=fixed9-v1` to attest that
+each command implements the fixed positional contract. No-argument scripts
+require a separately audited host wrapper and are not directly compatible. The
+settings grant access only to those identifiers; they do not accept HSL source,
+paths, or command fragments.
+
+Use `dcc-mcp-shogun verify --pipeline-command <COMMAND> --json` to check one
+identifier before a destructive call. The non-gating `pipeline_policy` receipt
+reports only configuration validity, command count, restart requirements, and
+the requested membership result; it never returns command names or environment
+contents. Policy changes still require restarting the adapter.
+
 ## Validation
 
 ```powershell
@@ -184,7 +242,8 @@ python -m build
 - The scene Skill limits mutation to selection and display state; the file Skill
   exposes only bounded import/save/export operations; editing requires an
   explicit object/channel or subject/marker/frame; processing never defaults to
-  the full play range.
+  the full play range; pipeline execution requires an operator-owned exact
+  command allowlist and fixed typed arguments.
 - Authentication, licensing, UAC, and security dialogs are never automated.
 
 Vicon and Shogun are trademarks of Vicon Motion Systems Ltd. This independent

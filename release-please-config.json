@@ -8,12 +8,16 @@
       "extra-files": [
         {"type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/__version__.py"},
+        {"type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name.value=='dcc-mcp-shogun')].version"},
+        {"type": "generic", "path": "README.md"},
+        {"type": "generic", "path": "install.md"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-scene/SKILL.md"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-files/SKILL.md"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-timeline/SKILL.md"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-processing/SKILL.md"},
         {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-editing/SKILL.md"},
-        {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-production-context/SKILL.md"}
+        {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-production-context/SKILL.md"},
+        {"type": "generic", "path": "src/dcc_mcp_shogun/skills/shogun-pipeline/SKILL.md"}
       ]
     }
   }

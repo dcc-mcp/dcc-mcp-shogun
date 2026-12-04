@@ -23,6 +23,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+      - run: uv lock --check
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
@@ -32,6 +34,7 @@ jobs:
       - run: python -m ruff check src tests tools examples
       - run: python -m ruff format --check src tests tools examples
       - run: python -m pytest
+      - run: python tools/smoke_doctor.py
       - run: python tools/lint_skills.py
       - run: python -m build
       - run: python -m twine check dist/*
