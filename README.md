@@ -60,6 +60,75 @@ Continue only when `directly_usable` is `true`. See the complete
 [Install SOP](install.md) for the agent quick path, supported platforms and
 versions, upgrade, uninstall, stable exit codes, and troubleshooting.
 
+## Use Shogun Post with AI agents
+
+Install the official DCC-MCP Agent Skill. Codex users can use the native plugin
+marketplace:
+
+```powershell
+codex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins
+codex plugin add dcc-mcp@dcc-mcp
+```
+
+For Claude Code, CodeBuddy, Cursor, Gemini CLI, and other supported agents, use
+the [official installation guide](https://github.com/dcc-mcp/dcc-mcp-agent-plugins#install).
+Start Vicon Shogun Post, start this adapter for that host process, then verify
+the running instance is registered:
+
+```powershell
+dccmcp list
+```
+
+The list must include `dcc_type=shogun`. If it does not, follow the
+[connection troubleshooting guide](https://github.com/dcc-mcp/dcc-mcp-agent-plugins#adapter-connection-troubleshooting).
+
+Then ask your agent:
+
+```text
+Use dcc-mcp to inspect the current Shogun Post scene.
+```
+
+### Install or update the CLI
+
+`dccmcp` is the standard control path for every shell-capable agent. The
+`dcc-mcp-cli` executable remains a compatibility alias. If `dccmcp` is missing,
+ask the user before installing the latest official release:
+
+```bash
+# Linux/macOS
+curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh | sh
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
+```
+
+Keep an official build current through the release manifest:
+
+```bash
+dccmcp update check
+dccmcp update
+```
+
+`update` checks, downloads, and stages the latest CLI for the next launch. It
+does not update a running `dcc-mcp-server`; update that server in its own
+environment.
+
+```bash
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "<task>" --dcc-type shogun
+# Follow the returned next_step before calling the selected tool.
+dccmcp describe <tool-slug>
+dccmcp call <tool-slug> --json '{"key":"value"}'
+```
+
+`dcc-types` reports release-catalog support; `list` reports live sessions. If a
+search returns a `next_step`, follow it to load a skill, describe the tool, or
+call it as directed. For post-task improvement, route task calls with
+`--require-gateway --agent-session-id <task-id>`, then query
+`dccmcp stats --range 24h --session-id <task-id>`. Pass the bounded evidence to
+the `review_skill_improvement` prompt from `dcc-mcp-skills-creator`.
+
 ## Capabilities
 
 - inspect path-redacted scene metadata and bounded subject lists;
@@ -182,7 +251,10 @@ inspection, and evidence workflow.
 ## Local development
 
 For repository development only, start Vicon Shogun Post with your normal
-application launcher and use an editable install:
+application launcher and use an editable install. The `dccmcp` CLI from the
+[agent workflow](#install-or-update-the-cli) is the standard path for using a
+released adapter; this direct entry point exists only for contributors working
+on this checkout.
 
 ```powershell
 python -m pip install -e ".[dev]"
@@ -205,8 +277,8 @@ set `DCC_MCP_SHOGUN_CONTROL_PORT` explicitly. The wait defaults to 120 seconds
 and can be tuned with `DCC_MCP_SHOGUN_CONTROL_PORT_TIMEOUT` (seconds).
 
 The DCC-MCP listener uses an OS-assigned loopback port unless `--mcp-port` or
-`DCC_MCP_SHOGUN_PORT` is explicitly set. Use `dcc-mcp-cli list`, `search`,
-`describe`, and `call` rather than storing the resolved endpoint.
+`DCC_MCP_SHOGUN_PORT` is explicitly set. Use `dccmcp list`, `search`, `describe`,
+and `call` rather than storing the resolved endpoint.
 
 Custom production pipelines are disabled by default. To enable the fixed typed
 pipeline bridge, set `DCC_MCP_SHOGUN_PIPELINE_ALLOWLIST` before starting the
