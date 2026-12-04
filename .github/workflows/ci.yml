@@ -23,14 +23,17 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+      # Install the matrix Python with uv. Unlike actions/setup-python, uv
+      # downloads a standalone Python 3.9 build that does not depend on the
+      # runner image's bundled versions (ubuntu-latest no longer ships 3.9).
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
-      - run: uv lock --check
-      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-          cache: pip
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[dev]"
+          activate-environment: true
+      - run: uv lock --check
+      # uv-created environments are intentionally pip-less, so install with
+      # uv pip (which targets the active VIRTUAL_ENV) instead of python -m pip.
+      - run: uv pip install -e ".[dev]"
       - run: python -m ruff check src tests tools examples
       - run: python -m ruff format --check src tests tools examples
       - run: python -m pytest

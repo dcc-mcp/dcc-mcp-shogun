@@ -10,7 +10,7 @@ the host application.
   Vicon Shogun Post and its Windows SDK are required.
 - Vicon Shogun Post 1.19 or newer with the local control stream enabled.
 - Python 3.9 or newer. CI covers Python 3.9 and 3.12.
-- `dcc-mcp-core>=0.19.86,<1.0.0`.
+- `dcc-mcp-core>=0.22.2,<1.0.0`.
 - Permission to inspect the exact Shogun Post process and its owned local TCP
   listeners. Do not elevate or automate UAC, licensing, or security dialogs.
 
@@ -25,7 +25,7 @@ and lifecycle data.
 | Operating system | Windows 10/11 x64 |
 | Python | 3.9+; 3.9 and 3.12 are CI-tested |
 | Vicon Shogun Post | 1.19+ |
-| DCC-MCP Core | `>=0.19.86,<1.0.0` |
+| DCC-MCP Core | `>=0.22.2,<1.0.0` |
 | Adapter | `0.11.2` <!-- x-release-please-version --> |
 
 `doctor` and `verify` enforce the Python, Core, and Shogun floors. They report
@@ -167,7 +167,7 @@ silently rebind the sidecar.
 Install the reported Core range with the same interpreter:
 
 ```powershell
-python -m pip install --upgrade "dcc-mcp-core>=0.19.86,<1.0.0"
+python -m pip install --upgrade "dcc-mcp-core>=0.22.2,<1.0.0"
 ```
 
 ### `official_sdk_unavailable`

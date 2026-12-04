@@ -182,16 +182,19 @@ def test_ci_fails_closed_when_uv_lock_is_stale():
         for index, step in enumerate(steps)
         if step.get("run") == "uv lock --check" and not step.get("continue-on-error", False)
     ]
-    python_indexes = [
-        index for index, step in enumerate(steps) if step.get("uses") == "actions/setup-python@v6"
-    ]
+    # The matrix Python is provisioned by setup-uv, not actions/setup-python:
+    # uv downloads a standalone interpreter (including 3.9) independent of the
+    # runner image, so the 3.9 lane no longer depends on ubuntu-latest bundles.
+    python_setup = steps[setup_indexes[0]]
 
     assert workflow["permissions"] == {"contents": "read"}
     assert len(checkout_indexes) == 1
     assert len(setup_indexes) == 1
     assert len(check_indexes) == 1
-    assert len(python_indexes) == 1
-    assert checkout_indexes[0] < setup_indexes[0] < check_indexes[0] < python_indexes[0]
+    assert python_setup["with"]["python-version"] == "${{ matrix.python }}"
+    assert python_setup["with"]["activate-environment"] is True
+    assert not any("actions/setup-python" in str(step.get("uses", "")) for step in steps)
+    assert checkout_indexes[0] < setup_indexes[0] < check_indexes[0]
 
 
 def test_bundled_skills_exist():
@@ -413,7 +416,7 @@ def test_install_sop_documents_the_machine_contract():
     assert "dcc-mcp-shogun verify --json" in install
     assert "directly_usable" in install
     assert "install.md" in readme
-    assert 'dependencies = ["dcc-mcp-core>=0.19.86,<1.0.0"]' in (root / "pyproject.toml").read_text(
+    assert 'dependencies = ["dcc-mcp-core>=0.22.2,<1.0.0"]' in (root / "pyproject.toml").read_text(
         encoding="utf-8"
     )
 

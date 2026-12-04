@@ -24,10 +24,9 @@ class ProcessEpochLease:
         lease_path = state_dir / "registry-process.lock"
         lease_path.touch(exist_ok=True)
         self._handle = lease_path.open("r+b")
-        self._handle.seek(0, os.SEEK_END)
-        if self._handle.tell() == 0:
-            self._handle.write(b"0")
-            self._handle.flush()
+        # Acquire the OS lock before touching byte 0. On Windows the byte lock
+        # blocks writers, so seeding the lease byte before locking races with a
+        # concurrent process that already holds the lock (PermissionError).
         self._handle.seek(0)
         if os.name == "nt":
             import msvcrt
@@ -37,6 +36,12 @@ class ProcessEpochLease:
             import fcntl
 
             fcntl.flock(self._handle.fileno(), fcntl.LOCK_EX)
+        # All reads and writes of the lease byte now happen under the lock.
+        self._handle.seek(0, os.SEEK_END)
+        if self._handle.tell() == 0:
+            self._handle.seek(0)
+            self._handle.write(b"0")
+            self._handle.flush()
         self._handle.seek(0)
         self.previous_epoch = self._handle.read().decode("ascii")
         self.epoch = epoch

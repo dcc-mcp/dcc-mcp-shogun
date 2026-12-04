@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import queue
 import runpy
 import subprocess
@@ -78,6 +79,47 @@ def test_broker_listener_capacity_covers_concurrent_waiters():
         "backlog": 8,
         "authkey": b"bounded-test-authkey",
     }
+
+
+def test_lease_byte_is_locked_before_it_is_seeded(tmp_path):
+    # Regression: the old order wrote b"0" to byte 0 before taking the Windows
+    # byte lock. A concurrent successor already holding that byte raised
+    # PermissionError. The lock must be held before any read or write of it.
+    namespace = runpy.run_path(str(HARNESS), run_name="restore_subprocess_lease_order")
+    lease_class = namespace["ProcessEpochLease"]
+    observed: dict[str, object] = {}
+
+    if os.name == "nt":
+        import msvcrt
+
+        real_locking = msvcrt.locking
+
+        def spy_locking(fd: int, mode: int, nbytes: int) -> None:
+            observed["size_at_lock"] = os.fstat(fd).st_size
+            real_locking(fd, mode, nbytes)
+
+        msvcrt.locking = spy_locking
+        try:
+            lease_class(tmp_path, "0" * 32)
+        finally:
+            msvcrt.locking = real_locking
+    else:
+        import fcntl
+
+        real_flock = fcntl.flock
+
+        def spy_flock(fd: int, operation: int) -> None:
+            observed["size_at_lock"] = os.fstat(fd).st_size
+            real_flock(fd, operation)
+
+        fcntl.flock = spy_flock
+        try:
+            lease_class(tmp_path, "0" * 32)
+        finally:
+            fcntl.flock = real_flock
+
+    assert observed["size_at_lock"] == 0
+    assert (tmp_path / "registry-process.lock").read_bytes() == b"0" * 32
 
 
 def test_process_readiness_timeout_is_bounded():
