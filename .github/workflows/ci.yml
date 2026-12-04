@@ -31,8 +31,9 @@ jobs:
           python-version: ${{ matrix.python }}
           activate-environment: true
       - run: uv lock --check
-      - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[dev]"
+      # uv-created environments are intentionally pip-less, so install with
+      # uv pip (which targets the active VIRTUAL_ENV) instead of python -m pip.
+      - run: uv pip install -e ".[dev]"
       - run: python -m ruff check src tests tools examples
       - run: python -m ruff format --check src tests tools examples
       - run: python -m pytest
