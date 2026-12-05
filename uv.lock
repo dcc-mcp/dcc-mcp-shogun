@@ -406,12 +406,12 @@ wheels = [
 
 [[package]]
 name = "dcc-mcp-server"
-version = "0.19.94"
+version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/28/8c/81211d0a543731eeda1a23d9e081bcd5be4440e2f8d1f8e9b1f99bb89e02/dcc_mcp_server-0.19.94-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:b4093dac578b9c479c35f1dbbe7d536e31f8829d148155e495212a5b4fe89a9e", size = 36142988, upload-time = "2026-08-11T10:06:14.866Z" },
-    { url = "https://files.pythonhosted.org/packages/eb/3d/89091ba8f371d4d2b0fdaf49c83db31aec2e57bd0b1cfe777a9ae9a28945/dcc_mcp_server-0.19.94-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c9105df3549b0820a5309ada368b3d675fc3f41510bb795253ccc0f2312409db", size = 18700002, upload-time = "2026-08-11T10:06:17.654Z" },
-    { url = "https://files.pythonhosted.org/packages/7f/33/b8ef7f3d053245eaeaba0fc5a897f9df96a84288365dd50a03425a1fa4a0/dcc_mcp_server-0.19.94-py3-none-win_amd64.whl", hash = "sha256:28a172ce2387aa53ed0b921be800db1dbff10912ce29352d9faa0d48ec64c2f8", size = 22827785, upload-time = "2026-08-11T10:06:20.336Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/fb/ed5af32329b6b6c5269925e15dec8342009d8991eac1072e71da0edf0d61/dcc_mcp_server-0.22.2-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:d4bd03e2303a266679fb08fa141854ee59fc0a3745eca5c64379444f0368c116", size = 41790904, upload-time = "2026-11-28T14:32:16.146Z" },
+    { url = "https://files.pythonhosted.org/packages/51/37/0458540ab848f7fc146f1433f124b20c30373b48ddaaccdd82a4c7317e7a/dcc_mcp_server-0.22.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a1e5dbd21a63b244d342be9d42b7e3edff9b254e944578f19715c2d2528a67", size = 20976205, upload-time = "2026-11-28T14:32:21.001Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/8e/4a77476c6ee781778510d098aa1168429347ef4a55442a6ddc12e9c9e96c/dcc_mcp_server-0.22.2-py3-none-win_amd64.whl", hash = "sha256:b68c88153da790803b1fd02202643f1c07d4f585b5344876c149898b7f781076", size = 20727598, upload-time = "2026-11-28T14:32:24.264Z" },
 ]
 
 [[package]]
@@ -462,7 +462,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
