@@ -11,6 +11,16 @@
 - Add ROM labeling, subject calibration, QuickPost, and expanded processing
   settings from the official `Offline` interface.
 
+## [0.11.3](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.2...v0.11.3) (2026-12-04)
+
+
+### Documentation
+
+* align CLI guidance and raise Core floor to 0.22.2 ([#57](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/57)) ([eac9ebd](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/eac9ebd3006a632e8cd14be81cadf16b4d1602f7))
+* refresh the generated DCC-MCP host matrix pointer ([efd7110](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/efd71101b3b19deabf232fad823632b86078a40a))
+* refresh the generated DCC-MCP host matrix pointer ([abdea0e](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/abdea0e64be1d5fb8b71ae742716d52f66783992))
+* refresh the generated DCC-MCP host matrix pointer ([#55](https://github.com/dcc-mcp/dcc-mcp-shogun/issues/55)) ([73b80de](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/73b80debf94fa9311e1c9dca32b86593048b32b5))
+
 ## [0.11.2](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.1...v0.11.2) (2026-10-17)
 
 
