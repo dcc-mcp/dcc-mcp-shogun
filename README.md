@@ -1,12 +1,17 @@
-# dcc-mcp-shogun
+# DCC Buddy for Shogun Post
 
-![dcc-mcp-shogun brand lockup](docs/assets/dcc-mcp-shogun.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-shogun-dark.svg">
+    <img src="docs/assets/dcc-mcp-shogun.svg" alt="DCC Buddy for Shogun Post" width="600">
+  </picture>
+</p>
 
 [![CI](https://github.com/dcc-mcp/dcc-mcp-shogun/actions/workflows/ci.yml/badge.svg)](https://github.com/dcc-mcp/dcc-mcp-shogun/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/dcc-mcp-shogun.svg)](https://pypi.org/project/dcc-mcp-shogun/)
 [![Python](https://img.shields.io/pypi/pyversions/dcc-mcp-shogun.svg)](https://pypi.org/project/dcc-mcp-shogun/)
 
-A typed, local-first DCC-MCP adapter for Vicon Shogun Post motion-capture
+A typed, local-first DCC Buddy adapter for Vicon Shogun Post motion-capture
 inspection, timeline control, bounded cleanup, processing, and file workflows.
 
 ![Motion data to typed tools to verified scene](docs/images/shogun-scene-showcase.webp)
@@ -25,15 +30,15 @@ on a general-purpose Python interpreter embedded in the Shogun Post UI.
 
 <!-- dcc-mcp-coverage-pointer:start -->
 <!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
-## Part of the DCC-MCP host matrix
+## Part of the DCC Buddy host matrix
 
 **dcc-mcp-shogun** — Vicon Shogun Post adapter with 67 typed Scene, channel, camera,
 file, Timeline, editing, production-context, pipeline-context, and capability-gated
 Offline processing tools.
 
-It is one of **49 host adapters** in the DCC-MCP catalog. Every adapter speaks the same
-MCP protocol and builds on the same core runtime contract; each one exposes the tools
-its own host needs on top of that.
+It is one of **49 host adapters** in the DCC Buddy catalog. Every adapter speaks the
+same MCP protocol and builds on the same core runtime contract; each one exposes the
+tools its own host needs on top of that.
 
 - [All host adapters and install metadata](https://dcc-mcp.github.io/ecosystem)
 - [Host matrix on the core README](https://github.com/dcc-mcp/dcc-mcp-core#readme)
@@ -62,7 +67,7 @@ versions, upgrade, uninstall, stable exit codes, and troubleshooting.
 
 ## Use Shogun Post with AI agents
 
-Install the official DCC-MCP Agent Skill. Codex users can use the native plugin
+Install the official DCC Buddy Agent Skill. Codex users can use the native plugin
 marketplace:
 
 ```powershell
@@ -163,7 +168,7 @@ the `review_skill_improvement` prompt from `dcc-mcp-skills-creator`.
   parameters; no command is enabled by default and no HSL source is accepted;
 - expose capability-gated import, save, and export calls that map directly to
   the official SDK;
-- register one Shogun Post GUI instance with the DCC-MCP local gateway.
+- register one Shogun Post GUI instance with the DCC Buddy local gateway.
 
 The mutating surface is deliberately narrow. Clip mutation cannot create,
 remove, rename, or reparent NLE objects, and Character mutation cannot read or
@@ -277,7 +282,7 @@ binds or changes Shogun's port. For a fixed port outside that discovery window,
 set `DCC_MCP_SHOGUN_CONTROL_PORT` explicitly. The wait defaults to 120 seconds
 and can be tuned with `DCC_MCP_SHOGUN_CONTROL_PORT_TIMEOUT` (seconds).
 
-The DCC-MCP listener uses an OS-assigned loopback port unless `--mcp-port` or
+The DCC Buddy listener uses an OS-assigned loopback port unless `--mcp-port` or
 `DCC_MCP_SHOGUN_PORT` is explicitly set. Use `dccmcp list`, `search`, `describe`,
 and `call` rather than storing the resolved endpoint.
 

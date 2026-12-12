@@ -1,0 +1,5 @@
+# Keep the reviewed adapter SVG bytes stable across checkouts.
+/docs/assets/dcc-mcp-shogun.svg text eol=lf
+/docs/assets/dcc-buddy-shogun-dark.svg text eol=lf
+/docs/assets/dcc-buddy-shogun-icon.svg text eol=lf
+/docs/assets/dcc-buddy-shogun-icon-dark.svg text eol=lf
