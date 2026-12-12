@@ -11,6 +11,14 @@
 - Add ROM labeling, subject calibration, QuickPost, and expanded processing
   settings from the official `Offline` interface.
 
+## [0.12.0](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.3...v0.12.0) (2026-12-12)
+
+
+### Features
+
+* refresh DCC Buddy branding for Shogun Post ([6dc60ce](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/6dc60ce61798c011bc1164cf6dccc4f86e2a1e04))
+* refresh DCC Buddy branding for Shogun Post ([d78922c](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/d78922c85b691b11a2ff182ace21342d582d611f))
+
 ## [0.11.3](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.2...v0.11.3) (2026-12-04)
 
 
