@@ -1,5 +1,10 @@
 # Install dcc-mcp-shogun
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-shogun-icon-dark.svg">
+  <img align="right" src="docs/assets/dcc-buddy-shogun-icon.svg" width="32" height="32" alt="">
+</picture>
+
 This adapter is a standalone Python service. It connects to one running Vicon
 Shogun Post process through the official local SDK and does not copy files into
 the host application.
@@ -15,7 +20,7 @@ the host application.
   listeners. Do not elevate or automate UAC, licensing, or security dialogs.
 
 The package downloads no external binary or vendor payload. It creates no
-adapter-owned cache. Pip and DCC-MCP Core retain ownership of their own caches
+adapter-owned cache. Pip and DCC Buddy Core retain ownership of their own caches
 and lifecycle data.
 
 ## Supported versions
@@ -25,7 +30,7 @@ and lifecycle data.
 | Operating system | Windows 10/11 x64 |
 | Python | 3.9+; 3.9 and 3.12 are CI-tested |
 | Vicon Shogun Post | 1.19+ |
-| DCC-MCP Core | `>=0.22.2,<1.0.0` |
+| DCC Buddy Core | `>=0.22.2,<1.0.0` |
 | Adapter | `0.11.3` <!-- x-release-please-version --> |
 
 `doctor` and `verify` enforce the Python, Core, and Shogun floors. They report
@@ -135,7 +140,7 @@ python -m pip show dcc-mcp-shogun
 
 The final command should report that the package is not installed. Nothing is
 left inside Shogun Post and there is no adapter-owned cache to delete. The shared
-DCC-MCP gateway and Core installation are separate; remove them only when no
+DCC Buddy gateway and Core installation are separate; remove them only when no
 other adapter uses them.
 
 ## Troubleshooting

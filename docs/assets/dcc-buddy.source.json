@@ -1,0 +1,31 @@
+{
+  "product": "DCC Buddy",
+  "host": "shogun",
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "version": "0.2.0-rc.1",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "assets": [
+    {
+      "path": "docs/assets/dcc-mcp-shogun.svg",
+      "source": "studio/adapters/shogun/lockup-light.svg",
+      "sha256": "e9ba533e52adf8c163ef4c9c00e3b942ac1eb6ccf2f8d969382f42869e0efa69"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-shogun-dark.svg",
+      "source": "studio/adapters/shogun/lockup-dark.svg",
+      "sha256": "953db9ba6c2ae3a0800e9c9497cfe78232efdc1ab1a034a49f5a879e75913b10"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-shogun-icon.svg",
+      "source": "studio/adapters/shogun/icon-light.svg",
+      "sha256": "f25b68f566a21b49cd53e0aa94b2404fbff8bff4694286162e3c7524f6db17f7"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-shogun-icon-dark.svg",
+      "source": "studio/adapters/shogun/icon-dark.svg",
+      "sha256": "06e8a952af9d21d06c00e577f8a801215233bb22098bc3f8ed0d6b405845bb06"
+    }
+  ]
+}
