@@ -11,6 +11,20 @@
 - Add ROM labeling, subject calibration, QuickPost, and expanded processing
   settings from the official `Offline` interface.
 
+## [0.12.1](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.12.0...v0.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** pin VX toolchain workflow to vx-org release ([d025d69](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/d025d6984afe9e34a7910a852f2faa1febbd8ff5))
+* **ci:** pin VX toolchain workflow to vx-org release ([8b54eb6](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/8b54eb673dfe682480a8ee1c19119c172e36f8a6))
+
+
+### Documentation
+
+* refresh the generated DCC Buddy host matrix pointer ([8c29bc3](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/8c29bc3d60407e1a7a2b51b53ecc784b3f24e38e))
+* refresh the generated DCC Buddy host matrix pointer ([67ca8b6](https://github.com/dcc-mcp/dcc-mcp-shogun/commit/67ca8b68c11d6e820f2db3990aac097798f24c5a))
+
 ## [0.12.0](https://github.com/dcc-mcp/dcc-mcp-shogun/compare/v0.11.3...v0.12.0) (2026-12-15)
 
 
